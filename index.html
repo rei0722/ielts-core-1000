@@ -745,7 +745,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .mcard .front{overflow-wrap:normal;word-break:keep-all}
 .mcard .front.en.long{font-size:clamp(11px,3.1vw,14px)}
 .tabs button{transition:background .1s,color .1s,transform .15s}
-.search{background:color-mix(in srgb,var(--ground) 82%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-radius:0 0 20px 20px}
+.search{background:color-mix(in srgb,var(--ground) 95%,transparent);border-radius:0 0 20px 20px}
 
 /* ===== NEON PIXEL CITY theme (v3) ===== */
 :root{
@@ -758,7 +758,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   --ground:#FFF3F9; --card:#FFFFFF; --card2:#FFF0F7; --ink:#1E1446; --muted:#5E5482; --faint:#9C93BB;
   --line:#EBD9EA; --ol:#1E1446;
   --xp:#FFD23F; --xp-edge:#D29E00; --xp-soft:#FFF5CC; --xp-ink:#3A2700;
-  --glass:rgba(255,255,255,.86);
+  --glass:rgba(255,255,255,.93);
   --f-pix:"DotGothic16","Hiragino Sans",system-ui,sans-serif;
   --pop:4px 4px 0 var(--ol);
 }
@@ -766,13 +766,13 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   :root:not([data-theme="light"]){
     --ground:#150D33; --card:#231650; --card2:#2D1E63; --ink:#FBF6FF; --muted:#C4B8E8; --faint:#8D7FBE; --line:#3B2B78; --ol:#07031A;
     --coral-soft:#4A1B3A; --lav-soft:#2E2166; --sky-soft:#173560; --lemon-soft:#3A4212; --mint-soft:#0F4544;
-    --glass:rgba(35,22,80,.84); --xp-soft:#40360F;
+    --glass:rgba(35,22,80,.93); --xp-soft:#40360F;
   }
 }
 :root[data-theme="dark"]{
   --ground:#150D33; --card:#231650; --card2:#2D1E63; --ink:#FBF6FF; --muted:#C4B8E8; --faint:#8D7FBE; --line:#3B2B78; --ol:#07031A;
   --coral-soft:#4A1B3A; --lav-soft:#2E2166; --sky-soft:#173560; --lemon-soft:#3A4212; --mint-soft:#0F4544;
-  --glass:rgba(35,22,80,.84); --xp-soft:#40360F;
+  --glass:rgba(35,22,80,.93); --xp-soft:#40360F;
 }
 
 /* the city behind everything */
@@ -789,7 +789,7 @@ body::before{background:transparent}
 .ptitle h2::before{border-radius:0;transform:none;width:10px;height:10px;box-shadow:2px 2px 0 var(--ol)}
 
 /* glass panels with ink outline + hard shadow */
-.panel,.gstat,.wlist,.icard,.rv,.rgrid div,.gnote,.qcard,.search input{background:var(--glass);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:3px solid var(--ol);box-shadow:var(--pop);border-radius:22px}
+.panel,.gstat,.wlist,.icard,.rv,.rgrid div,.gnote,.qcard,.search input{background:var(--glass);border:3px solid var(--ol);box-shadow:var(--pop);border-radius:22px}
 .panel::before{height:8px;border-bottom:3px solid var(--ol)}
 .panel{padding-top:22px}
 .pill-top{border:2px solid var(--ol);background:var(--glass);box-shadow:2px 2px 0 var(--ol)}
@@ -823,7 +823,7 @@ body::before{background:transparent}
 .stage.clear{background:var(--xp-soft)}
 
 /* tab bar */
-.tabs div{border:3px solid var(--ol);box-shadow:var(--pop);background:var(--glass);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.tabs div{border:3px solid var(--ol);box-shadow:var(--pop);background:var(--glass);}
 .tabs button{font-family:var(--f-pix);font-size:12px;font-weight:400}
 .tabs button[aria-current="true"]{box-shadow:inset 0 0 0 2px var(--ol)}
 
@@ -894,6 +894,17 @@ body::before{background:transparent}
 .movecode{width:100%;box-sizing:border-box;font:11px/1.4 "JetBrains Mono",ui-monospace,monospace;padding:10px;border:3px solid var(--ol,#1E1446);border-radius:12px;background:rgba(255,255,255,.85);color:#1E1446;resize:vertical;word-break:break-all}
 .movebox label.b3{cursor:pointer}
 .movebox a.b3{text-decoration:none}
+
+/* performance on iPhone: no blur layers, instant taps, hover only where a mouse exists */
+html{-webkit-tap-highlight-color:transparent}
+button,a,label,input,select,textarea,.choice,.b3,[data-tab],[data-gopen]{touch-action:manipulation}
+.b3{transition:transform .08s ease-out}
+.show .stage2::before{animation:none}
+body::after{transform:translateZ(0)}
+@media (hover:none){.b3:hover:not([disabled]){transform:none;filter:none}}
+.tabs div{background:#FFFFFF}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabs div{background:#231650}}
+:root[data-theme="dark"] .tabs div{background:#231650}
 
 </style>
 
