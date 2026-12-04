@@ -917,6 +917,15 @@ body::after{transform:translateZ(0)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabs div{background:#231650}}
 :root[data-theme="dark"] .tabs div{background:#231650}
 
+/* ---------- light mode: no city picture, no motion, no sparkles ---------- */
+html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important}
+html.lite body::after,html.lite .session,html.lite .session[data-game],html.lite .session:has(.rstart){background:linear-gradient(180deg,#7CC4FF,#FFD6EA)!important}
+html.lite[data-theme="dark"] body::after,html.lite[data-theme="dark"] .session,html.lite[data-theme="dark"] .session[data-game],html.lite[data-theme="dark"] .session:has(.rstart){background:linear-gradient(180deg,#2A1C66,#150D33)!important}
+@media (prefers-color-scheme: dark){html.lite:not([data-theme="light"]) body::after,html.lite:not([data-theme="light"]) .session,html.lite:not([data-theme="light"]) .session[data-game],html.lite:not([data-theme="light"]) .session:has(.rstart){background:linear-gradient(180deg,#2A1C66,#150D33)!important}}
+html.lite .show .stage2::before{display:none}
+html.lite .ghero .pmascot,html.lite .rstart .smascot{filter:none}
+html.lite .xpfloat{display:none}
+
 </style>
 
 <div class="wrap" id="app">
@@ -1593,7 +1602,15 @@ document.addEventListener("pointerdown", () => { if (S.settings.sfx || S.setting
 document.addEventListener("visibilitychange", () => { if (!actx) return; if (document.hidden) actx.suspend(); else if (bgmSrc) actx.resume(); });
 
 /* ---------- confetti ---------- */
-const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+let LITE = true; try { LITE = localStorage.getItem("core1000.lite") !== "0"; } catch (e) {}
+document.documentElement.classList.toggle("lite", LITE);
+let reduceMotion = LITE || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+function setLite(on) {
+  LITE = on; try { localStorage.setItem("core1000.lite", on ? "1" : "0"); } catch (e) {}
+  document.documentElement.classList.toggle("lite", on);
+  reduceMotion = on || !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+  if (on) document.documentElement.style.removeProperty("--city"); else { try { cityKey = ""; applyCity(); } catch (e) {} }
+}
 function confetti(n = 70) {
   if (reduceMotion) return;
   const c = document.getElementById("fx"), x = c.getContext("2d");
@@ -1848,6 +1865,7 @@ function renderSettings() {
     <div class="field"><span class="flabel">動作</span>
       <label class="toggle" for="autoplay">単語を表示したら自動で読み上げる<input type="checkbox" id="autoplay" ${st.autoplay ? "checked" : ""}></label>
       <label class="toggle" for="autoNext">正解したら自動で次へ進む<input type="checkbox" id="autoNext" ${st.autoNext ? "checked" : ""}></label>
+      <label class="toggle" for="liteOn">軽量モード（背景の街・動き・キラキラを止めて軽くする）<input type="checkbox" id="liteOn" ${LITE ? "checked" : ""}></label>
       <label class="toggle" for="sfxOn">効果音<input type="checkbox" id="sfxOn" ${st.sfx ? "checked" : ""}></label>
       <label class="toggle" for="bgmOn">BGM<input type="checkbox" id="bgmOn" ${st.bgm ? "checked" : ""}></label></div>
     <div class="field"><span class="flabel">同期</span>
@@ -1880,6 +1898,7 @@ function renderSettings() {
   el.querySelector("#sfxOn").onchange = e => { setSetting("sfx", e.target.checked); if (e.target.checked) sfx("ok"); };
   el.querySelector("#bgmOn").onchange = e => setSetting("bgm", e.target.checked);
   bindMove(el);
+  el.querySelector("#liteOn").onchange = e => setLite(e.target.checked);
   el.querySelector("#reset").onclick = () => {
     document.getElementById("resetBox").innerHTML = `<div class="confirm"><span>全端末の学習記録が消えます。本当に消去しますか？</span>
       <button class="b3 ng" id="resetYes">消去する</button><button class="b3" id="resetNo">やめる</button></div>`;
@@ -2481,6 +2500,7 @@ function spriteURL(rows, s = 8) {
 }
 let cityKey = "";
 function applyCity() {
+  if (typeof LITE !== "undefined" && LITE) return;
   const night = document.documentElement.dataset.theme === "dark" || (document.documentElement.dataset.theme !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
   const tall = innerHeight > innerWidth * 1.1;
   const W = tall ? 150 : 260, H = tall ? Math.round(150 * Math.min(2.2, innerHeight / innerWidth)) : Math.round(260 * Math.max(.5, innerHeight / innerWidth));
