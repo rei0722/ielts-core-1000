@@ -757,6 +757,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .mcard .front.ja{word-break:normal;overflow-wrap:anywhere;line-break:strict}
 /* long English words wrap with a hyphen instead of being cut off */
 .mcard .front.en.long{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere;padding:6px 4px}
+.qtimer span,.tbar span{width:100%!important;transform-origin:left center;will-change:transform;transition:transform .1s linear}
 
 /* ===== NEON PIXEL CITY theme (v3) ===== */
 :root{
@@ -917,14 +918,15 @@ body::after{transform:translateZ(0)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabs div{background:#231650}}
 :root[data-theme="dark"] .tabs div{background:#231650}
 
-/* ---------- light mode: no city picture, no motion, no sparkles ---------- */
-html.lite *,html.lite *::before,html.lite *::after{animation:none!important;transition:none!important}
+/* ---------- light mode: no city picture, no looping motion, no sparkles. Short transform moves stay (cheap and smooth) ---------- */
+html.lite *,html.lite *::before,html.lite *::after{animation:none!important}
 html.lite body::after,html.lite .session,html.lite .session[data-game],html.lite .session:has(.rstart){background:linear-gradient(180deg,#7CC4FF,#FFD6EA)!important}
 html.lite[data-theme="dark"] body::after,html.lite[data-theme="dark"] .session,html.lite[data-theme="dark"] .session[data-game],html.lite[data-theme="dark"] .session:has(.rstart){background:linear-gradient(180deg,#2A1C66,#150D33)!important}
 @media (prefers-color-scheme: dark){html.lite:not([data-theme="light"]) body::after,html.lite:not([data-theme="light"]) .session,html.lite:not([data-theme="light"]) .session[data-game],html.lite:not([data-theme="light"]) .session:has(.rstart){background:linear-gradient(180deg,#2A1C66,#150D33)!important}}
 html.lite .show .stage2::before{display:none}
 html.lite .ghero .pmascot,html.lite .rstart .smascot{filter:none}
 html.lite .xpfloat{display:none}
+html.lite .mcard{transition:transform .3s ease-out}
 
 </style>
 
@@ -2224,7 +2226,7 @@ function onRunTick() {
   const t = document.getElementById("rTime");
   t.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
   t.classList.toggle("warn", s <= TICK_FROM_S);
-  document.getElementById("sProg").style.width = `${left / RUN_MS * 100}%`;
+  { const p = document.getElementById("sProg"); p.style.width = "100%"; p.style.transformOrigin = "left"; p.style.transform = `scaleX(${left / RUN_MS})`; p.style.transition = "transform .2s linear"; }
   document.getElementById("rPhase").textContent = PHASE_NAME[phaseAt(ms)];
   if (s <= TICK_FROM_S && s > 0 && s !== lastTickS) { lastTickS = s; sfx("tick"); }
   if (isTimeUp(RUN, now) && runMode === "intro") endRun();
@@ -2856,7 +2858,7 @@ function quizNext() {
   G.tick = setInterval(() => {
     const left = G.qLimit - (Date.now() - G.qStart), t = document.getElementById("qT");
     if (!t) return;
-    t.firstElementChild.style.width = Math.max(0, left / G.qLimit * 100) + "%";
+    t.firstElementChild.style.transform = `scaleX(${Math.max(0, left / G.qLimit)})`;
     t.classList.toggle("warn", left < 5000);
     if (left <= 0) quizAnswer(null, null);
   }, 100);
@@ -2899,7 +2901,7 @@ function matchStart() {
     const t = document.getElementById("gT"); if (!t) return;
     t.textContent = (Math.max(0, left) / 1000).toFixed(1);
     t.classList.toggle("warn", left < 10000);
-    document.querySelector("#gTB span").style.width = Math.max(0, left / (MATCH_LIMIT_S * 10)) + "%";
+    document.querySelector("#gTB span").style.transform = `scaleX(${Math.max(0, left / (MATCH_LIMIT_S * 1000))})`;
     if (left <= 0) { clearInterval(G.tick); G.timeUp = true; sfx("ng"); toast("タイムアップ！"); G.delay = setTimeout(gameOver, 700); }
   }, 100);
   matchBoard();
