@@ -747,6 +747,17 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 .tabs button{transition:background .1s,color .1s,transform .15s}
 .search{background:color-mix(in srgb,var(--ground) 95%,transparent);border-radius:0 0 20px 20px}
 
+/* memory cards: the card face is always white, so the text colour is fixed (also in dark mode) */
+.board.memo .mcard .front{color:#26307A}
+.board.memo .mcard .front.en{color:#1C6FD8}
+.board.memo .mcard .front small{color:#8A8FB8}
+.board.memo .mcard.got .front,.board.memo .mcard.got .front.en{color:#26307A}
+.board.memo .mcard.miss .front{color:#26307A}
+/* Japanese has no spaces, so it must be allowed to wrap between characters */
+.mcard .front.ja{word-break:normal;overflow-wrap:anywhere;line-break:strict}
+/* long English words wrap with a hyphen instead of being cut off */
+.mcard .front.en.long{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere;padding:6px 4px}
+
 /* ===== NEON PIXEL CITY theme (v3) ===== */
 :root{
   --coral:#FF3D8B; --coral-edge:#C81E66; --coral-soft:#FFE0EE;
@@ -3025,7 +3036,7 @@ function memoryStart() {
   document.getElementById("gMid").innerHTML = `<b class="gtime" id="gT">0.0</b>`;
   document.getElementById("gBody").innerHTML = `<div class="board memo pop"><div class="mem" id="mem">${G.cards.map((c, k) => {
     const w = W[c.no - 1];
-    return `<button class="mcard" data-k="${k}" aria-label="カード ${k + 1}"><span class="face back"><span>★</span></span><span class="face front ${c.side} ${c.side === "en" && w.en.length > 8 ? "long" : ""}"><small>${c.side === "en" ? "EN" : "JA"}</small>${esc(c.side === "en" ? w.en : w.ja)}</span></button>`;
+    return `<button class="mcard" data-k="${k}" aria-label="カード ${k + 1}"><span class="face back"><span>★</span></span><span class="face front ${c.side} ${c.side === "en" && w.en.length > 8 ? "long" : ""}" lang="${c.side}"><small>${c.side === "en" ? "EN" : "JA"}</small>${esc(c.side === "en" ? w.en : w.ja)}</span></button>`;
   }).join("")}</div></div><p class="hint" style="text-align:center;margin:0">英語のカードと、その意味のカードをそろえよう。手数 <b class="mono" id="mMoves">0</b></p>`;
   document.querySelectorAll(".mcard").forEach(b => b.onclick = () => memFlip(+b.dataset.k, b));
   G.tick = setInterval(() => { const t = document.getElementById("gT"); if (t) t.textContent = fmtMs(Date.now() - G.start).replace("秒", ""); }, 100);
