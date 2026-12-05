@@ -927,6 +927,8 @@ html.lite .show .stage2::before{display:none}
 html.lite .ghero .pmascot,html.lite .rstart .smascot{filter:none}
 html.lite .xpfloat{display:none}
 html.lite .mcard{transition:transform .3s ease-out}
+body.insess #app,body.insess .tabs{visibility:hidden}
+.fpsm{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:99;background:#1E1446;color:#D7F13A;font:700 12px/1 ui-monospace,monospace;padding:6px 8px;border-radius:8px;pointer-events:none}
 
 </style>
 
@@ -1354,7 +1356,11 @@ function loadLocal() {
   try { if (main) { const d = new Date().toISOString().slice(0, 10); if (!bak || bak._bak !== d) localStorage.setItem(LS_BAK, JSON.stringify(Object.assign(merge(main, bak || {}), { _bak: d }))); } } catch (e) {}
   return out;
 }
-function saveLocal() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+var saveT = 0;
+function saveNow() { clearTimeout(saveT); saveT = 0; try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {} }
+function saveLocal() { if (!saveT) saveT = setTimeout(saveNow, 600); }
+addEventListener("pagehide", saveNow);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") saveNow(); });
 let S = loadLocal();
 
 const todayRec = () => (S.days[dayKey()] ||= { n: 0, a: 0, c: 0, w: 0 });
@@ -1461,6 +1467,9 @@ function pickVoice() {
 let speakId = 0;
 function speak(text, rate) {
   if (!hasSpeech) return;
+  requestAnimationFrame(() => setTimeout(() => speakNow(text, rate), 0));
+}
+function speakNow(text, rate) {
   try {
     if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
@@ -1868,6 +1877,7 @@ function renderSettings() {
       <label class="toggle" for="autoplay">単語を表示したら自動で読み上げる<input type="checkbox" id="autoplay" ${st.autoplay ? "checked" : ""}></label>
       <label class="toggle" for="autoNext">正解したら自動で次へ進む<input type="checkbox" id="autoNext" ${st.autoNext ? "checked" : ""}></label>
       <label class="toggle" for="liteOn">軽量モード（背景の街・動き・キラキラを止めて軽くする）<input type="checkbox" id="liteOn" ${LITE ? "checked" : ""}></label>
+      <label class="toggle" for="fpsOn">なめらかさを表示（fps）<input type="checkbox" id="fpsOn" ${fpsOn ? "checked" : ""}></label>
       <label class="toggle" for="sfxOn">効果音<input type="checkbox" id="sfxOn" ${st.sfx ? "checked" : ""}></label>
       <label class="toggle" for="bgmOn">BGM<input type="checkbox" id="bgmOn" ${st.bgm ? "checked" : ""}></label></div>
     <div class="field"><span class="flabel">同期</span>
@@ -1901,6 +1911,7 @@ function renderSettings() {
   el.querySelector("#bgmOn").onchange = e => setSetting("bgm", e.target.checked);
   bindMove(el);
   el.querySelector("#liteOn").onchange = e => setLite(e.target.checked);
+  el.querySelector("#fpsOn").onchange = e => setFps(e.target.checked);
   el.querySelector("#reset").onclick = () => {
     document.getElementById("resetBox").innerHTML = `<div class="confirm"><span>全端末の学習記録が消えます。本当に消去しますか？</span>
       <button class="b3 ng" id="resetYes">消去する</button><button class="b3" id="resetNo">やめる</button></div>`;
@@ -2627,6 +2638,30 @@ function bindMove(el) {
   if (moveMode === "exp") openExp(); else if (moveMode === "imp") openImp();
 }
 
+/* ---------- FPS meter (settings toggle, per device): shows frames per second and the slowest frame ---------- */
+let fpsOn = false; try { fpsOn = localStorage.getItem("core1000.fps") === "1"; } catch (e) {}
+let fpsEl = null;
+function setFps(on) {
+  fpsOn = on; try { localStorage.setItem("core1000.fps", on ? "1" : "0"); } catch (e) {}
+  if (!on) { if (fpsEl) fpsEl.remove(); fpsEl = null; return; }
+  if (fpsEl) return;
+  fpsEl = document.body.appendChild(Object.assign(document.createElement("div"), { className: "fpsm" }));
+  let n = 0, worst = 0, last = performance.now(), t0 = last;
+  (function f(t) {
+    if (!fpsEl) return;
+    n++; worst = Math.max(worst, t - last); last = t;
+    if (t - t0 >= 1000) { fpsEl.textContent = `${Math.round(n * 1000 / (t - t0))} fps ・ 最長 ${Math.round(worst)}ms`; n = 0; worst = 0; t0 = t; }
+    requestAnimationFrame(f);
+  })(last);
+}
+if (fpsOn) setFps(true);
+/* the screen behind a game is fully covered: stop drawing it while a game or lesson is open */
+try {
+  const se = document.getElementById("session");
+  const sync = () => document.body.classList.toggle("insess", !se.hidden);
+  new MutationObserver(sync).observe(se, { attributes: true, attributeFilter: ["hidden"] }); sync();
+} catch (e) {}
+
 /* ===================== mini games =====================
    All four games draw only from the existing 1,000 words (W).
    Every answer goes through gradeWithStage(), so the word book, spaced repetition,
@@ -3128,7 +3163,7 @@ function gameOver() {
   bgmStop(); sfx(clear ? "finish" : "clear");
   if (clear && (isBest || acc >= 80)) setTimeout(() => confetti(90), 300);
   const big = document.getElementById("gBig"), target = G.score, t0 = performance.now();
-  (function count(t) { const f = Math.min(1, (t - t0) / 900); big.textContent = Math.round(target * (1 - Math.pow(1 - f, 3))).toLocaleString(); if (f < 1) requestAnimationFrame(count); })(t0);
+  if (reduceMotion) big.textContent = target.toLocaleString(); else (function count(t) { const f = Math.min(1, (t - t0) / 900); big.textContent = Math.round(target * (1 - Math.pow(1 - f, 3))).toLocaleString(); if (f < 1) requestAnimationFrame(count); })(t0);
   setTimeout(() => { const b = document.getElementById("gXpBar"); if (b) b.style.width = lv1.into / lv1.need * 100 + "%"; }, 450);
   se.querySelectorAll(".rvrow").forEach(b => b.onclick = () => openSheet(+b.dataset.no));
   const missWords = miss.map(no => W[no - 1]);
