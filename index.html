@@ -758,6 +758,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
 /* long English words wrap with a hyphen instead of being cut off */
 .mcard .front.en.long{-webkit-hyphens:auto;hyphens:auto;overflow-wrap:anywhere;padding:6px 4px}
 .qtimer span,.tbar span{width:100%!important;transform-origin:left center;will-change:transform;transition:transform .1s linear}
+.tabs div{grid-template-columns:repeat(3,1fr)}
 
 /* ===== NEON PIXEL CITY theme (v3) ===== */
 :root{
@@ -950,7 +951,6 @@ body.insess #app,body.insess .tabs{visibility:hidden}
 <nav class="tabs" aria-label="メイン">
   <div>
     <button id="tab-home" data-tab="home" aria-current="true"><svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>クエスト</button>
-    <button id="tab-games" data-tab="games"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="11" rx="5"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="15.5" cy="11.5" r="1"/><circle cx="17.5" cy="13.5" r="1"/></svg>ゲーム</button>
     <button id="tab-list" data-tab="list"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>単語図鑑</button>
     <button id="tab-settings" data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>設定</button>
   </div>
@@ -1716,11 +1716,6 @@ function renderHome() {
   </div>
 
   <div class="panel">
-    <div class="ptitle"><h2>ミニゲーム</h2><span>1000語で遊んで覚える</span></div>
-    <div class="gpromo">${Object.entries(GAMES).map(([k, d]) => `<button class="${d.color}" data-gopen="${k}">${GICON[k]}${d.name}</button>`).join("")}</div>
-  </div>
-
-  <div class="panel">
     <div class="ptitle"><h2>ステージマップ</h2><span>★ ${Array.from({ length: 10 }, (_, r) => stageStats(r).stars).reduce((a, b) => a + b, 0)} / 30</span></div>
     <div class="stages">${stages}</div>
     <p class="hint">タップでその100語から20問。★1 は50語学習、★2 は100語学習、★3 は80語マスターで獲得。</p>
@@ -1929,7 +1924,7 @@ function renderSettings() {
 let tab = "home";
 function showTab(t) {
   tab = t;
-  ["home", "games", "list", "settings"].forEach(k => { document.getElementById("view-" + k).hidden = k !== t; document.getElementById("tab-" + k).setAttribute("aria-current", k === t); });
+  ["home", "list", "settings"].forEach(k => { document.getElementById("view-games").hidden = true; document.getElementById("view-" + k).hidden = k !== t; document.getElementById("tab-" + k).setAttribute("aria-current", k === t); });
   renderTab(); window.scrollTo(0, 0);
 }
 function renderTab() { if (tab === "home") renderHome(); else if (tab === "games") renderGames(); else if (tab === "list") renderList(); else renderSettings(); }
@@ -2182,13 +2177,11 @@ function showStart() {
     <div class="rpress">TAP TO START</div>
     <button class="b3 play center rgo" id="runGo">▶ 3分スタート</button>
     <p class="rnote" id="runNote"></p>
-    <button class="b3 lav center" id="runGames">🎮 ミニゲームで遊ぶ</button>
     <button class="rlink" id="runHome">ホームへ</button>
   </div>`;
   refreshStart();
   document.getElementById("runGo").onclick = startRun;
   document.getElementById("runHome").onclick = () => { closeStart(); renderAll(); };
-  document.getElementById("runGames").onclick = () => { closeStart(); showTab("games"); };
 }
 function refreshStart() {
   const n = document.getElementById("runNote");
