@@ -1106,8 +1106,8 @@ const countUsable = words => Object.values(words).filter(isUsable).length;
 /* chooses the words for one run; never surfaces the size of the review backlog */
 const POOL_SIZE = 30;
 const EASY_FIRST = 3;
-const MAX_NEW = 2;
-const SLOTS = "RRRWRRWRWN";
+const MAX_NEW = 10;
+const SLOTS = "RNRWNRNRWN";
 
 function isWeak(s) {
   if (!s) return false;
