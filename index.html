@@ -7,10 +7,46 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="IELTS 1000">
-<meta name="theme-color" content="#FF3D8B">
+<meta name="theme-color" content="#08031F">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Shippori+Mincho+B1:wght@700;800&display=swap">
+<style>
+/* 星雲テーマ(2026-12-31 オーナー指定の画像)。web版の最後に足して全テーマより優先させる */
+:root:root:root{color-scheme:dark;
+ --ground:#08031F;--card:rgba(24,14,70,.62);--card2:rgba(70,50,150,.34);--ink:#F5F3FF;--muted:#C3BCEC;--faint:#8D85C0;
+ --line:rgba(170,160,255,.28);--edge:rgba(170,160,255,.42);--ol:rgba(178,166,255,.5);--glass:rgba(24,14,70,.62);
+ --coral:#C44DFF;--coral-edge:#8B22C9;--coral-soft:rgba(196,77,255,.2);--play:#A43CF0;--play-edge:#6D1FB0;--play-soft:rgba(196,77,255,.22);--play-ink:#fff;
+ --lav:#7A5CFF;--lav-soft:rgba(122,92,255,.22);--sky:#3D8BFF;--sky-soft:rgba(61,139,255,.2);--blue:#7FA8FF;--blue-soft:rgba(61,139,255,.24);
+ --lemon:#8FE3FF;--lemon-soft:rgba(143,227,255,.16);--mint:#2FD9C4;--mint-soft:rgba(47,217,196,.18);--orange:#D07BFF;
+ --xp:#F2CF7C;--xp-edge:#B48A34;--xp-soft:rgba(242,207,124,.18);--xp-ink:#2B1C00;--good-soft:rgba(47,217,196,.18);--bad-soft:rgba(255,92,128,.2);
+ --s-learning:#5B57C8;--s-familiar:#5AA8FF;--s-mastered:#F2CF7C;--r1:#35206E;--r2:#57309E;--r3:#8C3FD0;--r5:#D56BFF;--tile-s:45%;--tile-l:26%;
+ --pop:0 10px 28px -12px rgba(90,60,255,.75);
+ --f-disp:"Playfair Display","Shippori Mincho B1","Hiragino Mincho ProN",serif;--f-pix:"Playfair Display","Shippori Mincho B1","Hiragino Mincho ProN",serif}
+body{background:var(--ground)!important}
+html:root:root:root body::after{background:linear-gradient(180deg,rgba(6,2,28,.1),rgba(6,2,28,.4)),url(nebula.jpg) center/cover!important}
+html:root:root:root .session,html:root:root:root .session[data-game],html:root:root:root .session:has(.rstart){background:linear-gradient(180deg,rgba(6,2,28,.45),rgba(6,2,28,.7)),url(nebula.jpg) center/cover,#08031F!important}
+.panel,.sheet>*,.tabs div,.pill-top,.sync{background:var(--glass)!important;border:1px solid var(--line)!important;box-shadow:var(--pop)!important;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.b3{border:1px solid var(--edge)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),var(--pop)!important;text-shadow:0 1px 8px rgba(0,0,0,.45);letter-spacing:.04em}
+.b3:not(.play):not(.gold):not(.ok):not(.ng):not(.lav):not(.sky):not(.mint):not(.lemon){--b:linear-gradient(160deg,rgba(82,62,180,.72),rgba(28,16,82,.72))}
+.b3.play,.b3.lav{--b:linear-gradient(120deg,#2B5BFF,#7A34F0 52%,#C844E8);--bi:#fff}
+.b3.sky{--b:linear-gradient(120deg,#1B3FD0,#3D8BFF);--bi:#fff}
+.b3.mint{--b:linear-gradient(120deg,#0E6E96,#22BFC0);--bi:#fff}
+.b3.ok{--b:linear-gradient(160deg,#1FBFA8,#11707E);--bi:#fff}
+.b3.ng{--b:linear-gradient(160deg,#E04A86,#8E1F62);--bi:#fff}
+.b3.gold,.b3.lemon{--b:linear-gradient(120deg,#FBE7AE,#D9AE55);--bi:#2B1C00;text-shadow:none}
+.stage{border:1px solid var(--line)!important;box-shadow:var(--pop)!important}
+.tabs button[aria-current="true"]{background:linear-gradient(120deg,#2B5BFF,#8B3BEF)!important;color:#fff!important;box-shadow:none!important}
+.smascot,.pmascot{filter:drop-shadow(0 0 18px rgba(150,110,255,.9))}
+.rstart .brand{text-shadow:0 0 22px rgba(160,110,255,.95),0 2px 6px rgba(0,0,0,.6)!important}
+.rstart .brand small,.session:has(.rstart) .brand small,header .brand small{background:linear-gradient(120deg,#FBE7AE,#D9AE55)!important;color:#2B1C00!important;text-shadow:none!important}
+.rstart .smascot{image-rendering:auto;width:150px;height:150px;border-radius:34px;border:1px solid var(--edge)}
+.b3.play,.b3.lav{background:linear-gradient(120deg,#2B5BFF,#7A34F0 52%,#C844E8)!important}
+.b3.ok{background:linear-gradient(160deg,#1FBFA8,#11707E)!important}
+.b3.ng{background:linear-gradient(160deg,#E04A86,#8E1F62)!important}
+html:root:root:root .rstart .brand small,html:root:root:root header .brand small{color:#2B1C00!important;text-shadow:none!important;-webkit-text-fill-color:#2B1C00}
+</style>
 </head>
 <body>
 <title>IELTS Core 1000</title>
